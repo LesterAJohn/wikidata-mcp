@@ -81,7 +81,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_connection_info",
-    "Return MCP server details and active Wikidata endpoint configuration.",
+    "Use this to inspect the MCP server identity, endpoint defaults, and whether admin authorization is enabled before calling other Wikidata tools.",
     {},
     withErrorHandling(async () => ({
       ok: true,
@@ -99,7 +99,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_list_access_methods",
-    "List Wikidata data-access methods represented by this MCP server.",
+    "Use this to discover the supported Wikidata access methods and the kinds of data workflows this MCP server can perform.",
     {},
     withErrorHandling(async () => ({
       ok: true,
@@ -112,7 +112,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_search_entities",
-    "Search Wikidata entities with MediaWiki Action API wbsearchentities.",
+    "Use this for finding candidate Wikidata entities by label, alias, or text search. It wraps the MediaWiki Action API wbsearchentities endpoint and is the best first step for entity discovery.",
     {
       search: z.string().min(1),
       language: z.string().min(2).default("en"),
@@ -135,7 +135,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_get_entities",
-    "Fetch Wikidata entities by id using wbgetentities.",
+    "Use this to retrieve full entity metadata for one or more Wikidata items, properties, or lexemes by ID. It wraps wbgetentities and is ideal when you already know the entity identifiers.",
     {
       ids: z.union([z.string().min(1), z.array(z.string().min(1)).min(1)]),
       languages: z.string().optional(),
@@ -150,7 +150,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_setup_user",
-    "Set up an authenticated Wikidata user session (login token, login, CSRF token).",
+    "Use this to create a user-scoped session for authenticated workflows. It prepares login state, CSRF handling, and per-user session storage for future authenticated requests.",
     {
       userId: z.string().min(1).default("default"),
       username: z.string().min(1),
@@ -166,7 +166,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_user_session_info",
-    "List stored authenticated Wikidata sessions for a specific MCP user scope.",
+    "Use this to inspect stored authenticated Wikidata sessions for a specific MCP user scope. It helps you verify which user sessions are available before making authenticated calls.",
     {
       userId: z.string().min(1).default("default")
     },
@@ -179,7 +179,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_action_api_request",
-    "Generic MediaWiki Action API call for Wikidata, including Wikibase actions.",
+    "Use this for generic MediaWiki Action API calls against Wikidata, including read-only queries and authenticated mutating actions such as wbsetlabel or wbcreateclaim. Provide a userId/sessionId for authenticated flows and an authorizationKey for mutating operations when admin protection is enabled.",
     {
       method: z.enum(["GET", "POST"]).default("GET"),
       params: z.record(z.string(), z.union([z.string(), z.number(), z.boolean()])),
@@ -211,7 +211,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_entity_data",
-    "Fetch entity payload from Linked Data interface (Special:EntityData).",
+    "Use this to fetch entity payloads from the Linked Data interface via Special:EntityData. It is useful when you need RDF/JSON/TTL/entity dump representations for a specific entity ID.",
     {
       entityId: z.string().regex(/^[QP][1-9]\d*$/i),
       format: z.enum(["json", "rdf", "ttl", "nt", "jsonld"]).default("json"),
@@ -227,7 +227,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_sparql_query",
-    "Execute a SPARQL query against the Wikidata Query Service endpoint.",
+    "Use this to execute a SPARQL query against the Wikidata Query Service endpoint for complex graph queries, joins, and structured data retrieval across entities and properties.",
     {
       query: z.string().min(1),
       format: z.enum(["json", "csv", "tsv", "xml"]).default("json")
@@ -241,7 +241,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_rest_api_request",
-    "Call Wikibase REST API endpoints under /w/rest.php/wikibase/v1.",
+    "Use this for generic calls to the Wikibase REST API under /w/rest.php/wikibase/v1. It is the right tool for REST-style resource access and can be used for both read-only and mutating operations when authorization is configured.",
     {
       method: z.string().min(1).default("GET"),
       path: z.string().min(1),
@@ -272,7 +272,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_graphql_query",
-    "Execute a GraphQL query against the Wikibase GraphQL endpoint.",
+    "Use this to execute a GraphQL query against the Wikibase GraphQL endpoint when you want a structured query response instead of REST-style resource access.",
     {
       query: z.string().min(1),
       variables: z.record(z.string(), z.unknown()).optional(),
@@ -287,7 +287,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_recent_changes",
-    "Read recent Wikidata changes (API snapshot) aligned with recent-change monitoring workflows.",
+    "Use this to retrieve recent Wikidata change activity for monitoring, audit, or change-tracking workflows. It wraps the MediaWiki recent changes API and is useful for observing edits and updates.",
     {
       limit: z.number().int().positive().max(500).default(10),
       namespace: z.number().int().optional(),
@@ -302,7 +302,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_vector_db_request",
-    "Generic call to the Wikidata Vector Database API.",
+    "Use this for generic requests to the Wikimedia Vector Database API when you need vector or retrieval-oriented access capabilities beyond the standard entity APIs.",
     {
       method: z.string().min(1).default("GET"),
       path: z.string().min(1).default("/"),
@@ -333,7 +333,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_enterprise_request",
-    "Generic call to Wikimedia Enterprise Wikidata APIs.",
+    "Use this for generic calls to Wikimedia Enterprise Wikidata APIs. It requires a configured enterprise API key and is intended for richer or enterprise-specific access patterns.",
     {
       method: z.string().min(1).default("GET"),
       path: z.string().min(1),
@@ -360,7 +360,7 @@ export function createMcpServer({ name, version, serviceClient }) {
 
   server.tool(
     "wikidata_mcp_info",
-    "Return official Wikidata MCP endpoint information.",
+    "Use this to retrieve official metadata about the Wikidata MCP ecosystem and the relationship between this local server and the official Wikidata MCP endpoint.",
     {},
     withErrorHandling(async () => ({
       ok: true,

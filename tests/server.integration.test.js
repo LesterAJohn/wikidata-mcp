@@ -106,6 +106,21 @@ async function invokeTool(server, name, args = {}) {
   return { result, payload };
 }
 
+test("tool descriptions explain capabilities clearly for LLM usage", async () => {
+  const { client } = createWikidataClientMock();
+  const server = createMcpServer({
+    name: "wikidata-mcp",
+    version: "0.1.0",
+    serviceClient: client
+  });
+
+  const registered = server._registeredTools;
+  assert.match(registered.wikidata_search_entities.description, /Use this for/i);
+  assert.match(registered.wikidata_action_api_request.description, /authenticated/i);
+  assert.match(registered.wikidata_rest_api_request.description, /Wikibase REST API/i);
+  assert.match(registered.wikidata_setup_user.description, /user-scoped session/i);
+});
+
 test("wikidata_search_entities returns ok", async () => {
   const restoreEnv = setEnv({ MCP_ADMIN_AUTH_KEY: "" });
 

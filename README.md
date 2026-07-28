@@ -22,6 +22,7 @@ Read-oriented tools:
 
 - `wikidata_connection_info`
 - `wikidata_list_access_methods`
+- `wikidata_query_suggestion`
 - `wikidata_user_session_info`
 - `wikidata_search_entities`
 - `wikidata_get_entities`
@@ -102,6 +103,54 @@ On errors, tools return:
 
 ```json
 { "name": "wikidata_list_access_methods", "arguments": {} }
+```
+
+### `wikidata_query_suggestion`
+
+- Use when: You want the MCP to recommend which Wikidata tool to call next, inspect a tool's input schema, or discover the safest order to combine multiple tools in a workflow.
+- Do not use when: You already know the exact tool and parameters you need.
+- Risk: Read-only.
+- Permissions/prerequisites: None.
+- Environment-selection behavior: Returns recommendations based on this server's registered tool catalog.
+- Parameters and constraints:
+  - `goal` (optional string, min length 1): Natural-language task description used for ranking tool recommendations.
+  - `toolName` (optional string, min length 1): Exact tool name for schema lookup.
+  - `includeSchema` (optional boolean, default `true`): Include parameter definitions.
+  - `includeExamples` (optional boolean, default `true`): Include example argument payloads.
+  - `includeAllTools` (optional boolean, default `false`): Return the full catalog instead of top matches.
+  - `limit` (optional integer, default `5`, max `20`): Maximum number of ranked suggestions.
+- Response shape:
+  - `data.query` (string or `null`)
+  - `data.totalTools` (integer)
+  - `data.matchedTools` (array of recommendation objects)
+  - `data.guidance` (array of workflow hints) when using goal-based recommendation
+- Common failures:
+  - Unknown `toolName` returns `404`
+  - Validation failure if both `goal` and `toolName` are omitted and the MCP client enforces local validation rules more strictly than the server
+- Recommended tools:
+  - Before: `wikidata_connection_info`, `wikidata_list_access_methods`
+  - After: whichever suggested tool matches the recommended workflow
+- Example: ranked recommendation by goal
+
+```json
+{
+  "name": "wikidata_query_suggestion",
+  "arguments": {
+    "goal": "Find a person by label, inspect claims, then run a SPARQL query",
+    "limit": 4
+  }
+}
+```
+
+- Example: exact schema lookup
+
+```json
+{
+  "name": "wikidata_query_suggestion",
+  "arguments": {
+    "toolName": "wikidata_action_api_request"
+  }
+}
 ```
 
 ### `wikidata_search_entities`

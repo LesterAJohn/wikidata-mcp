@@ -119,6 +119,46 @@ test("tool descriptions explain capabilities clearly for LLM usage", async () =>
   assert.match(registered.wikidata_action_api_request.description, /authenticated/i);
   assert.match(registered.wikidata_rest_api_request.description, /Wikibase REST API/i);
   assert.match(registered.wikidata_setup_user.description, /user-scoped session/i);
+  assert.match(registered.wikidata_query_suggestion.description, /schemas, fit, and recommended call order/i);
+});
+
+test("wikidata_query_suggestion recommends relevant tools for a user goal", async () => {
+  const { client } = createWikidataClientMock();
+  const server = createMcpServer({
+    name: "wikidata-mcp",
+    version: "0.1.0",
+    serviceClient: client
+  });
+
+  const { payload } = await invokeTool(server, "wikidata_query_suggestion", {
+    goal: "I need to find an entity from a label and then inspect its claims",
+    limit: 3
+  });
+
+  assert.equal(payload.ok, true);
+  assert.equal(payload.data.matchedTools.length, 3);
+  assert.equal(payload.data.matchedTools[0].name, "wikidata_search_entities");
+  assert.equal(payload.data.matchedTools[1].name, "wikidata_get_entities");
+  assert.ok(payload.data.matchedTools[0].parameters.search);
+});
+
+test("wikidata_query_suggestion can return exact schema for a named tool", async () => {
+  const { client } = createWikidataClientMock();
+  const server = createMcpServer({
+    name: "wikidata-mcp",
+    version: "0.1.0",
+    serviceClient: client
+  });
+
+  const { payload } = await invokeTool(server, "wikidata_query_suggestion", {
+    toolName: "wikidata_action_api_request"
+  });
+
+  assert.equal(payload.ok, true);
+  assert.equal(payload.data.matchedTools.length, 1);
+  assert.equal(payload.data.matchedTools[0].name, "wikidata_action_api_request");
+  assert.equal(payload.data.matchedTools[0].parameters.method.default, "GET");
+  assert.equal(payload.data.matchedTools[0].parameters.authorizationKey.sensitive, true);
 });
 
 test("wikidata_search_entities returns ok", async () => {
